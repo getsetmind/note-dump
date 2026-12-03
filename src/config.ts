@@ -39,14 +39,20 @@ function parseDotenv(text: string): DotenvEntry[] {
 	const entries: DotenvEntry[] = [];
 	for (const rawLine of text.split(/\r?\n/)) {
 		const line = rawLine.trim();
-		if (line === "" || line.startsWith("#")) continue;
+		if (line === "" || line.startsWith("#")) {
+			continue;
+		}
 		const eq = line.indexOf("=");
-		if (eq < 0) continue;
+		if (eq < 0) {
+			continue;
+		}
 		const key = line
 			.slice(0, eq)
 			.trim()
 			.replace(/^export\s+/, "");
-		if (key === "") continue;
+		if (key === "") {
+			continue;
+		}
 		entries.push({ key, value: unquote(line.slice(eq + 1).trim()) });
 	}
 	return entries;
@@ -71,7 +77,9 @@ function unquote(value: string): string {
  * @param path - 読み込む .env のパス
  */
 export function loadDotenv(path: string): void {
-	if (!existsSync(path)) return;
+	if (!existsSync(path)) {
+		return;
+	}
 	for (const { key, value } of parseDotenv(readFileSync(path, "utf8"))) {
 		if (!(key in process.env)) {
 			process.env[key] = value;
@@ -113,7 +121,9 @@ function pickSetting(
 ): string {
 	for (const name of flagNames) {
 		const value = flags[name];
-		if (value !== undefined) return value;
+		if (value !== undefined) {
+			return value;
+		}
 	}
 	return process.env[envName] ?? fallback;
 }

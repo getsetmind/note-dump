@@ -20,7 +20,9 @@ export function saveCookie(input: string, envPath: string): void {
 	const lines = text
 		.split(/\r?\n/)
 		.filter((line) => !/^\s*(?:export\s+)?NOTE_COOKIE\s*=/.test(line));
-	while (lines.at(-1) === "") lines.pop();
+	while (lines.at(-1) === "") {
+		lines.pop();
+	}
 	lines.push(`NOTE_COOKIE="${cookie}"`, "");
 	writeFileSync(envPath, lines.join("\n"), "utf8");
 	process.env.NOTE_COOKIE = cookie;

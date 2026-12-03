@@ -100,7 +100,9 @@ class CdpSession {
 				this.ws = ws;
 				ws.onmessage = (ev) => {
 					const parsed: unknown = JSON.parse(ev.data as string);
-					if (isCdpMessage(parsed)) this.dispatch(parsed);
+					if (isCdpMessage(parsed)) {
+						this.dispatch(parsed);
+					}
 				};
 				resolve();
 			};
@@ -133,7 +135,9 @@ class CdpSession {
 		error: { message: string } | undefined,
 	): void {
 		const rpc = this.pending.get(id);
-		if (!rpc) return;
+		if (!rpc) {
+			return;
+		}
 		this.pending.delete(id);
 		if (error) {
 			rpc.reject(new Error(error.message));
@@ -152,8 +156,12 @@ class CdpSession {
 	): void {
 		for (let i = this.waiters.length - 1; i >= 0; i--) {
 			const waiter = this.waiters[i];
-			if (!waiter) continue;
-			if (waiter.method !== method || waiter.sessionId !== sessionId) continue;
+			if (!waiter) {
+				continue;
+			}
+			if (waiter.method !== method || waiter.sessionId !== sessionId) {
+				continue;
+			}
 			this.waiters.splice(i, 1);
 			waiter.resolve(params);
 		}
@@ -169,10 +177,14 @@ class CdpSession {
 		sessionId?: string,
 	): Promise<T> {
 		const ws = this.ws;
-		if (!ws) throw new Error("not connected");
+		if (!ws) {
+			throw new Error("not connected");
+		}
 		const id = this.nextId++;
 		const msg: Record<string, unknown> = { id, method, params };
-		if (sessionId) msg.sessionId = sessionId;
+		if (sessionId) {
+			msg.sessionId = sessionId;
+		}
 		const response = new Promise<Record<string, unknown>>((resolve, reject) => {
 			this.pending.set(id, { resolve, reject });
 			ws.send(JSON.stringify(msg));
@@ -201,7 +213,9 @@ class CdpSession {
 			};
 			timer = setTimeout(() => {
 				const index = this.waiters.indexOf(waiter);
-				if (index >= 0) this.waiters.splice(index, 1);
+				if (index >= 0) {
+					this.waiters.splice(index, 1);
+				}
 				reject(new Error(`CDP event timeout: ${method}`));
 			}, timeoutMs);
 			this.waiters.push(waiter);
@@ -294,12 +308,16 @@ export async function captureRenderedHtml(
 			sessionId,
 		);
 		const html = evaluated.result?.value;
-		if (typeof html !== "string") throw new Error("HTML 取得失敗");
+		if (typeof html !== "string") {
+			throw new Error("HTML 取得失敗");
+		}
 		return html;
 	} finally {
 		try {
-			if (targetId) await sess.send("Target.closeTarget", { targetId });
-			// biome-ignore lint/plugin: target close 失敗より WS を閉じる後始末を優先する
+			if (targetId) {
+				await sess.send("Target.closeTarget", { targetId });
+			}
+			// oxlint-disable-next-line yuu1111/no-incomplete-implementation -- target close 失敗より WS を閉じる後始末を優先する
 		} catch (e) {
 			console.warn(`  [snapshot] target close 失敗: ${(e as Error).message}`);
 		}
