@@ -30,7 +30,7 @@
 		"@yuu1111/biome-config": "^2.2.9",
 		"@yuu1111/knip-config": "^2.1.0",
 		"@yuu1111/oxc-config": "^0.1.0",
-		"@yuu1111/quality-check": "^7.0.3",
+		"@yuu1111/quality-check": "^8.0.0",
 		"@yuu1111/tsconfig": "^1.0.8",
 		"knip": "^6.39.0",
 		"oxlint": "^1.96.0",
