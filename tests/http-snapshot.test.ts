@@ -15,11 +15,12 @@ const server = Bun.serve({
 	port: 0,
 	fetch(request) {
 		const path = new URL(request.url).pathname;
-		if (path === "/controls")
+		if (path === "/controls") {
 			return new Response(`<html><body><div id="note-body"></div>
 			<button id="share"><svg></svg></button><div id="empty-bar" class="fixed border-t"><button>スキ</button></div>
 			<div id="fixed-link" class="fixed"><a href="/author">著者</a></div></body></html>`);
-		if (path === "/decorated")
+		}
+		if (path === "/decorated") {
 			return new Response(`<!DOCTYPE html><html><body><div id="note-body">
 			<figure id="photo" class="ssr-frame"><a href="/photo.png?zoom"><img src="/photo.png?width=1200"></a><figcaption>説明</figcaption></figure>
 			<nav aria-label="目次" class="original-toc"><details open><summary>目次</summary><ol><li class="original-item"><a href="#first">最初</a></li></ol><div><button>すべて表示</button></div></details></nav>
@@ -29,7 +30,8 @@ const server = Bun.serve({
 			<div hidden id="S:1"><span id="nested-resolved">入れ子の確定内容</span></div>
 			<div id="empty-skeleton" class="bg-surface-quaternary">&nbsp;</div><aside><div class="animate-pulse"></div></aside>
 			<script>throw new Error("実行禁止")</script></body></html>`);
-		if (path === "/article")
+		}
+		if (path === "/article") {
 			return new Response(`<!DOCTYPE html><html><head>
 			<link rel="stylesheet" href="/main.css" integrity="old"><link rel="preload" href="/app.js">
 			<meta http-equiv="Content-Security-Policy" content="block-local-files">
@@ -38,28 +40,35 @@ const server = Bun.serve({
 			<article class="original-layout"><h1>元のタイトル</h1><div id="note-body" class="original-body">
 			<p>無料部分</p><figure embedded-content-key="embed1"><iframe data-src="/embed" style="visibility:hidden"></iframe></figure>
 			</div><div id="note-paywall">購入手続き</div></article></body></html>`);
-		if (path === "/legacy")
+		}
+		if (path === "/legacy") {
 			return new Response(
 				'<html><body><div class="p-article__body">無料部分</div></body></html>',
 			);
-		if (path === "/unknown")
+		}
+		if (path === "/unknown") {
 			return new Response("<html><body>ログイン画面</body></html>");
-		if (path === "/broken")
+		}
+		if (path === "/broken") {
 			return new Response(
 				'<html><head><link rel="stylesheet" href="/missing.css"></head><body><div id="note-body"></div></body></html>',
 			);
-		if (path === "/main.css")
+		}
+		if (path === "/main.css") {
 			return new Response(
 				'@import "./nested.css" screen; .body{background:url("./icon.svg#mark")} @font-face{src:url(./font.woff2)}',
 				{ headers: { "content-type": "text/css" } },
 			);
-		if (path === "/nested.css")
+		}
+		if (path === "/nested.css") {
 			return new Response('@import url("./main.css"); .nested{color:red}', {
 				headers: { "content-type": "text/css" },
 			});
+		}
 		if (/\.(png|svg|woff2)$/.test(path)) {
-			if (request.headers.has("cookie"))
+			if (request.headers.has("cookie")) {
 				return new Response("Cookie をアセットへ送信した", { status: 403 });
+			}
 			return new Response("fixture", {
 				headers: { "content-type": "image/png" },
 			});
@@ -288,8 +297,11 @@ test("Cookie 登録は既存設定を保持し、重複を除去して即時反�
 		expect(saved.match(/NOTE_COOKIE=/g)).toHaveLength(1);
 		expect(process.env.NOTE_COOKIE).toBe("_note_session_v5=new; other=value");
 	} finally {
-		if (previous === undefined) delete process.env.NOTE_COOKIE;
-		else process.env.NOTE_COOKIE = previous;
+		if (previous === undefined) {
+			delete process.env.NOTE_COOKIE;
+		} else {
+			process.env.NOTE_COOKIE = previous;
+		}
 	}
 });
 

@@ -36,7 +36,9 @@ function sanitizeFilename(s: string): string {
  */
 function refFromInput(input: string): NoteRef | undefined {
 	const key = parseUrlOrKey(input);
-	if (!key) return undefined;
+	if (!key) {
+		return undefined;
+	}
 	return {
 		key,
 		url: input.startsWith("http") ? input : `https://note.com/n/${key}`,
@@ -97,7 +99,9 @@ async function downloadVideos(
 	dir: string,
 ): Promise<number> {
 	const urls = extractYoutubeUrls(detail.body);
-	if (urls.length === 0) return 0;
+	if (urls.length === 0) {
+		return 0;
+	}
 	return await downloadYoutubeAll(urls, join(dir, "videos"));
 }
 
@@ -152,13 +156,17 @@ function describeResult(
 	youtubeCount: number,
 ): string {
 	const parts: string[] = [];
-	if (wantMd) parts.push(`images: ${imageCount}`);
+	if (wantMd) {
+		parts.push(`images: ${imageCount}`);
+	}
 	if (htmlResult) {
 		parts.push(
 			`html: ${htmlResult.ok ? `ok (+${htmlResult.images} img)` : "fail"}`,
 		);
 	}
-	if (youtubeDl) parts.push(`youtube: ${youtubeCount}`);
+	if (youtubeDl) {
+		parts.push(`youtube: ${youtubeCount}`);
+	}
 	return parts.join(", ");
 }
 
@@ -220,12 +228,16 @@ async function runWithConcurrency<T>(
 	const runners = Array.from({ length: Math.max(1, limit) }, async () => {
 		while (true) {
 			const i = cursor++;
-			if (i >= items.length) return;
+			if (i >= items.length) {
+				return;
+			}
 			const item = items[i];
-			if (item === undefined) return;
+			if (item === undefined) {
+				return;
+			}
 			try {
 				await worker(item, i);
-				// biome-ignore lint/plugin: 1件の失敗で全体を止めず、残りのアイテムを継続する
+				// oxlint-disable-next-line yuu1111/no-incomplete-implementation -- 1件の失敗で全体を止めず、残りのアイテムを継続する
 			} catch (e) {
 				console.error(`[dump] item #${i} 失敗: ${(e as Error).message}`);
 			}
@@ -263,7 +275,9 @@ function readUrlsFile(path: string): NoteRef[] {
 	const refs: NoteRef[] = [];
 	for (const rawLine of text.split(/\r?\n/)) {
 		const line = rawLine.trim();
-		if (line === "" || line.startsWith("#")) continue;
+		if (line === "" || line.startsWith("#")) {
+			continue;
+		}
 		const ref = refFromInput(line);
 		if (!ref) {
 			console.warn(`[dump] 無視: ${line}`);
@@ -323,8 +337,12 @@ async function resolveRefs(
 	cfg: Config,
 	client: NoteClient,
 ): Promise<NoteRef[]> {
-	if (cfg.mode === "args") return refsFromArgs(cfg.positional);
-	if (cfg.mode === "file") return refsFromUrlsFile(cfg.urlsFile);
+	if (cfg.mode === "args") {
+		return refsFromArgs(cfg.positional);
+	}
+	if (cfg.mode === "file") {
+		return refsFromUrlsFile(cfg.urlsFile);
+	}
 	return await refsFromPurchases(client, cfg.outDir);
 }
 

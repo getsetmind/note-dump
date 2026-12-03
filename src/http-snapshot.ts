@@ -19,7 +19,9 @@ const BODY_SELECTORS = [
  * HTTP(S) 参照だけを基準 URL から解決する
  */
 function resourceUrl(value: string, base: string): string | undefined {
-	if (!URL.canParse(value, base)) return undefined;
+	if (!URL.canParse(value, base)) {
+		return undefined;
+	}
 	const url = new URL(value, base);
 	return /^https?:$/.test(url.protocol) ? url.href : undefined;
 }
@@ -76,7 +78,9 @@ class StyleArchive {
 	 */
 	async save(url: string, stylesheet: boolean): Promise<string | undefined> {
 		const cached = this.saved.get(url);
-		if (cached) return cached;
+		if (cached) {
+			return cached;
+		}
 		try {
 			const { buf, type } = await this.client.fetchBinary(url);
 			const css = stylesheet || type.split(";")[0] === "text/css";
@@ -111,8 +115,9 @@ function preserveRenderedBlocks(
 	);
 	for (const element of replacement.querySelectorAll("[id]")) {
 		const existing = blocks.get(element.id);
-		if (existing && equivalentBlock(element, existing))
+		if (existing && equivalentBlock(element, existing)) {
 			element.replaceWith(existing.outerHTML);
+		}
 	}
 }
 
@@ -126,8 +131,9 @@ function equivalentBlock(
 	if (
 		original.tagName !== rendered.tagName ||
 		original.text.replace(/\s/g, "") !== rendered.text.replace(/\s/g, "")
-	)
+	) {
 		return false;
+	}
 	const imageKeys = (element: HTMLElement): string =>
 		element
 			.querySelectorAll("img")
@@ -156,7 +162,9 @@ function restoreContents(
 				'<nav aria-label="目次" class="mt-9"><details open class="group bg-background-secondary p-4"><summary>目次</summary><ol></ol></details></nav>',
 		).querySelector("nav");
 		const list = nav?.querySelector("ol");
-		if (!nav || !list) continue;
+		if (!nav || !list) {
+			continue;
+		}
 		const itemClass =
 			list
 				.querySelector("li")
@@ -164,8 +172,9 @@ function restoreContents(
 				?.replace(/\bml-4\b/g, "") ?? "py-2 text-sm";
 		list.set_content("");
 		fillContents(list, headings, itemClass);
-		for (const button of nav.querySelectorAll("button"))
+		for (const button of nav.querySelectorAll("button")) {
 			button.parentNode?.remove();
+		}
 		placeholder.replaceWith(nav);
 	}
 }
@@ -185,7 +194,9 @@ function fillContents(
 			"li",
 		);
 		const link = item?.querySelector("a");
-		if (!item || !link) continue;
+		if (!item || !link) {
+			continue;
+		}
 		item.setAttribute(
 			"class",
 			`${itemClass}${heading.tagName === "H3" ? " ml-4" : ""}`,
@@ -207,9 +218,13 @@ function restoreStreamedContent(root: HTMLElement): void {
 			.map((element) => [element.id, element]),
 	);
 	for (const segment of root.querySelectorAll("[hidden][id]")) {
-		if (!segment.id.startsWith("S:")) continue;
+		if (!segment.id.startsWith("S:")) {
+			continue;
+		}
 		const template = templates.get(`B:${segment.id.slice(2)}`);
-		if (!template) continue;
+		if (!template) {
+			continue;
+		}
 		removeBoundaryFallback(template);
 		template.replaceWith(...segment.childNodes);
 		segment.remove();
@@ -222,7 +237,9 @@ function restoreStreamedContent(root: HTMLElement): void {
 function removeBoundaryFallback(template: HTMLElement): void {
 	const siblings = template.parentNode?.childNodes ?? [];
 	const index = siblings.indexOf(template);
-	if (siblings[index - 1]?.rawText !== "$?") return;
+	if (siblings[index - 1]?.rawText !== "$?") {
+		return;
+	}
 	let depth = 0;
 	const fallback = [];
 	for (const node of siblings.slice(index + 1)) {
@@ -234,8 +251,9 @@ function removeBoundaryFallback(template: HTMLElement): void {
 				return;
 			}
 			depth--;
-		} else if (node.nodeType === 8 && /^\$(?:[?!])?$/.test(node.rawText))
+		} else if (node.nodeType === 8 && /^\$(?:[?!])?$/.test(node.rawText)) {
 			depth++;
+		}
 		fallback.push(node);
 	}
 }
@@ -249,7 +267,9 @@ function replaceBody(container: HTMLElement, body: string): void {
 		"figure[embedded-content-key]",
 	)) {
 		const key = figure.getAttribute("embedded-content-key");
-		if (key) rendered.set(key, figure.innerHTML);
+		if (key) {
+			rendered.set(key, figure.innerHTML);
+		}
 	}
 	const replacement = parse(body);
 	preserveRenderedBlocks(container, replacement);
@@ -259,7 +279,9 @@ function replaceBody(container: HTMLElement, body: string): void {
 	)) {
 		const key = figure.getAttribute("embedded-content-key");
 		const existing = key ? rendered.get(key) : undefined;
-		if (existing) figure.set_content(existing);
+		if (existing) {
+			figure.set_content(existing);
+		}
 	}
 	restoreAttachmentLayout(replacement);
 	container.set_content(replacement.toString());
@@ -272,9 +294,13 @@ function restoreAttachmentLayout(root: HTMLElement): void {
 	for (const figure of root.querySelectorAll(
 		'[embedded-service="attachment"]',
 	)) {
-		if (figure.querySelector(".file-widget__link")) continue;
+		if (figure.querySelector(".file-widget__link")) {
+			continue;
+		}
 		const link = figure.querySelector('a[href*="/attachments/download/"]');
-		if (!link) continue;
+		if (!link) {
+			continue;
+		}
 		link.classList.add("file-widget__link");
 		link.querySelector("strong")?.classList.add("file-widget__filename");
 		const content = link.innerHTML;
@@ -292,9 +318,13 @@ function restoreLazyContent(root: HTMLElement, articleUrl: string): void {
 		const lazy =
 			element.getAttribute("data-src") ??
 			element.getAttribute("data-original-src");
-		if (lazy) element.setAttribute("src", lazy);
+		if (lazy) {
+			element.setAttribute("src", lazy);
+		}
 		const src = element.getAttribute("src");
-		if (src) element.setAttribute("src", new URL(src, articleUrl).href);
+		if (src) {
+			element.setAttribute("src", new URL(src, articleUrl).href);
+		}
 		if (element.tagName === "IFRAME") {
 			const style = element.getAttribute("style") ?? "";
 			element.setAttribute(
@@ -311,13 +341,19 @@ function restoreLazyContent(root: HTMLElement, articleUrl: string): void {
  */
 function restoreEmptyEmbeds(root: HTMLElement, articleUrl: string): void {
 	for (const figure of root.querySelectorAll("figure[data-src]")) {
-		if (figure.querySelector("iframe, img, embed, a")) continue;
+		if (figure.querySelector("iframe, img, embed, a")) {
+			continue;
+		}
 		const url = resourceUrl(figure.getAttribute("data-src") ?? "", articleUrl);
-		if (!url) continue;
+		if (!url) {
+			continue;
+		}
 		const link = parse('<a target="_blank" rel="noopener"></a>').querySelector(
 			"a",
 		);
-		if (!link) continue;
+		if (!link) {
+			continue;
+		}
 		link.setAttribute("href", url);
 		link.textContent = url;
 		figure.appendChild(link);
@@ -330,16 +366,18 @@ function restoreEmptyEmbeds(root: HTMLElement, articleUrl: string): void {
 function cleanPage(root: HTMLElement): void {
 	for (const node of root.querySelectorAll(
 		'script, noscript, header, base, #note-paywall, .note-paywall, [data-testid="note-body-gradient-overlay"]',
-	))
+	)) {
 		node.remove();
+	}
 	for (const node of root.querySelectorAll("meta[http-equiv], link")) {
 		if (
 			node.tagName === "META" ||
 			/^(preload|modulepreload|prefetch|preconnect|dns-prefetch)$/i.test(
 				node.getAttribute("rel") ?? "",
 			)
-		)
+		) {
 			node.remove();
+		}
 	}
 	cleanLoadingUi(root);
 	cleanInactiveControls(root);
@@ -350,15 +388,18 @@ function cleanPage(root: HTMLElement): void {
  */
 function cleanInactiveControls(root: HTMLElement): void {
 	for (const button of root.querySelectorAll("button")) {
-		if (!button.closest(BODY_SELECTORS.join(", "))) button.remove();
+		if (!button.closest(BODY_SELECTORS.join(", "))) {
+			button.remove();
+		}
 	}
 	for (const node of root.querySelectorAll(".fixed")) {
 		if (
 			node.closest(BODY_SELECTORS.join(", ")) ||
 			node.text.trim() ||
 			node.querySelector("a, img, svg, input, iframe, video")
-		)
+		) {
 			continue;
+		}
 		node.remove();
 	}
 }
@@ -372,19 +413,25 @@ function cleanLoadingUi(root: HTMLElement): void {
 			node.closest(BODY_SELECTORS.join(", ")) ||
 			node.text.trim() ||
 			node.querySelector("img")
-		)
+		) {
 			continue;
+		}
 		node.remove();
 	}
 	for (const node of root.querySelectorAll(".animate-pulse")) {
 		const aside = node.closest("aside");
-		if (aside && !aside.text.trim() && !aside.querySelector("img, a"))
+		if (aside && !aside.text.trim() && !aside.querySelector("img, a")) {
 			aside.remove();
+		}
 	}
 	for (const heading of root.querySelectorAll("h2")) {
-		if (heading.text !== "あなたへのおすすめ") continue;
+		if (heading.text !== "あなたへのおすすめ") {
+			continue;
+		}
 		const section = heading.closest(".divide-y");
-		if (section && !section.querySelector("a")) section.parentNode?.remove();
+		if (section && !section.querySelector("a")) {
+			section.parentNode?.remove();
+		}
 	}
 }
 
@@ -394,7 +441,9 @@ function cleanLoadingUi(root: HTMLElement): void {
 function resolvePageUrls(root: HTMLElement, articleUrl: string): void {
 	for (const element of root.querySelectorAll("*")) {
 		for (const attribute of Object.keys(element.attributes)) {
-			if (/^on/i.test(attribute)) element.removeAttribute(attribute);
+			if (/^on/i.test(attribute)) {
+				element.removeAttribute(attribute);
+			}
 		}
 		resolveElementUrls(element, articleUrl);
 	}
@@ -406,10 +455,15 @@ function resolvePageUrls(root: HTMLElement, articleUrl: string): void {
 function resolveElementUrls(element: HTMLElement, articleUrl: string): void {
 	for (const attribute of ["href", "action", "poster"]) {
 		const value = element.getAttribute(attribute);
-		if (!value || value.startsWith("#")) continue;
+		if (!value || value.startsWith("#")) {
+			continue;
+		}
 		const url = resourceUrl(value, articleUrl);
-		if (url) element.setAttribute(attribute, url);
-		else if (/^javascript:/i.test(value)) element.removeAttribute(attribute);
+		if (url) {
+			element.setAttribute(attribute, url);
+		} else if (/^javascript:/i.test(value)) {
+			element.removeAttribute(attribute);
+		}
 	}
 }
 
@@ -423,7 +477,9 @@ async function archiveStyles(
 ): Promise<void> {
 	for (const link of root.querySelectorAll('link[rel="stylesheet"]')) {
 		const href = link.getAttribute("href");
-		if (!href) continue;
+		if (!href) {
+			continue;
+		}
 		const filename = await archive.save(href, true);
 		if (filename) {
 			link.setAttribute("href", `assets/${filename}`);
@@ -438,11 +494,12 @@ async function archiveStyles(
 	}
 	for (const element of root.querySelectorAll("[style]")) {
 		const style = element.getAttribute("style") ?? "";
-		if (/url\(/i.test(style))
+		if (/url\(/i.test(style)) {
 			element.setAttribute(
 				"style",
 				await archive.rewrite(style, articleUrl, "assets/"),
 			);
+		}
 	}
 }
 

@@ -23,7 +23,9 @@ const EXT_BY_MIME: Record<string, string> = {
  */
 function extFor(url: string, contentType: string): string {
 	const e = extname(new URL(url, "https://note.com").pathname).toLowerCase();
-	if (e !== "" && e.length <= 5) return e;
+	if (e !== "" && e.length <= 5) {
+		return e;
+	}
 	const mime = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
 	return EXT_BY_MIME[mime] ?? ".bin";
 }
@@ -41,7 +43,9 @@ function shortHash(s: string): string {
  */
 function pickImageSource(img: HTMLElement): string | undefined {
 	const src = img.getAttribute("src");
-	if (src && !src.startsWith("data:")) return src;
+	if (src && !src.startsWith("data:")) {
+		return src;
+	}
 	return (
 		img.getAttribute("data-src") ?? img.getAttribute("data-original-src") ?? src
 	);
@@ -53,7 +57,9 @@ function pickImageSource(img: HTMLElement): string | undefined {
  */
 function imageUrl(img: HTMLElement): string | undefined {
 	const src = pickImageSource(img);
-	if (!src || src.startsWith("data:")) return undefined;
+	if (!src || src.startsWith("data:")) {
+		return undefined;
+	}
 	const url = new URL(src, "https://note.com/");
 	return /^https?:$/.test(url.protocol) ? url.href : undefined;
 }
@@ -70,7 +76,9 @@ function applyLocalSrc(img: HTMLElement, filename: string): void {
 	img.removeAttribute("data-srcset");
 	img.removeAttribute("loading");
 	for (const source of img.parentNode?.querySelectorAll("source") ?? []) {
-		if (img.parentNode?.tagName === "PICTURE") source.remove();
+		if (img.parentNode?.tagName === "PICTURE") {
+			source.remove();
+		}
 	}
 }
 
@@ -86,7 +94,9 @@ async function resolveImageFilename(
 	ensureDir: () => Promise<void>,
 ): Promise<string> {
 	const cached = cache?.get(absUrl);
-	if (cached) return cached;
+	if (cached) {
+		return cached;
+	}
 	const { buf, type } = await client.fetchBinary(absUrl);
 	const filename = `${shortHash(absUrl)}${extFor(absUrl, type)}`;
 	await ensureDir();
@@ -115,14 +125,18 @@ export async function downloadImagesAndRewrite(
 	let dirReady = false;
 
 	const ensureDir = async (): Promise<void> => {
-		if (dirReady) return;
+		if (dirReady) {
+			return;
+		}
 		await mkdir(imageDir, { recursive: true });
 		dirReady = true;
 	};
 
 	for (const img of root.querySelectorAll("img")) {
 		const absUrl = imageUrl(img);
-		if (!absUrl) continue;
+		if (!absUrl) {
+			continue;
+		}
 		try {
 			const filename = await resolveImageFilename(
 				absUrl,
@@ -133,7 +147,7 @@ export async function downloadImagesAndRewrite(
 			);
 			applyLocalSrc(img, filename);
 			count++;
-			// biome-ignore lint/plugin: 画像1枚の失敗で記事全体を止めず、残りの画像を継続する
+			// oxlint-disable-next-line yuu1111/no-incomplete-implementation -- 画像1枚の失敗で記事全体を止めず、残りの画像を継続する
 		} catch (e) {
 			console.warn(`  [img] ${absUrl} 失敗: ${(e as Error).message}`);
 		}
@@ -161,7 +175,9 @@ export function htmlToMarkdown(html: string): string {
 			return tag === "iframe" || tag === "embed";
 		},
 		replacement: (_content, node) => {
-			if (!("getAttribute" in node)) return "";
+			if (!("getAttribute" in node)) {
+				return "";
+			}
 			const src = node.getAttribute("src") ?? "";
 			return src ? `\n\n[embed](${src})\n\n` : "";
 		},

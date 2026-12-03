@@ -46,15 +46,21 @@ function pathSegment(pathname: string, prefix: string): string | undefined {
  */
 export function extractYoutubeId(url: string): string | undefined {
 	const u = parseUrl(url);
-	if (!u) return undefined;
-	if (stripWww(u.hostname) === "youtu.be") return pathSegment(u.pathname, "/");
+	if (!u) {
+		return undefined;
+	}
+	if (stripWww(u.hostname) === "youtu.be") {
+		return pathSegment(u.pathname, "/");
+	}
 	if (u.pathname.startsWith("/embed/")) {
 		return pathSegment(u.pathname, "/embed/");
 	}
 	if (u.pathname.startsWith("/shorts/")) {
 		return pathSegment(u.pathname, "/shorts/");
 	}
-	if (u.pathname === "/watch") return u.searchParams.get("v") ?? undefined;
+	if (u.pathname === "/watch") {
+		return u.searchParams.get("v") ?? undefined;
+	}
 	return undefined;
 }
 
@@ -63,7 +69,9 @@ export function extractYoutubeId(url: string): string | undefined {
  */
 function isYoutube(url: string): boolean {
 	const u = parseUrl(url);
-	if (!u) return false;
+	if (!u) {
+		return false;
+	}
 	const host = stripWww(u.hostname);
 	return (
 		host === "youtube.com" ||
@@ -78,7 +86,9 @@ function isYoutube(url: string): boolean {
  */
 function normalizeYoutube(url: string): string {
 	const id = extractYoutubeId(url);
-	if (id) return `https://www.youtube.com/watch?v=${id}`;
+	if (id) {
+		return `https://www.youtube.com/watch?v=${id}`;
+	}
 	return url;
 }
 
@@ -89,7 +99,9 @@ function normalizeYoutube(url: string): string {
 function pickAttribute(el: HTMLElement, attributes: string[]): string {
 	for (const name of attributes) {
 		const value = el.getAttribute(name);
-		if (value !== undefined) return value;
+		if (value !== undefined) {
+			return value;
+		}
 	}
 	return "";
 }
@@ -106,7 +118,9 @@ function collectYoutubeUrls(
 ): void {
 	for (const el of root.querySelectorAll(selector)) {
 		const raw = pickAttribute(el, attributes);
-		if (raw && isYoutube(raw)) out.add(normalizeYoutube(raw));
+		if (raw && isYoutube(raw)) {
+			out.add(normalizeYoutube(raw));
+		}
 	}
 }
 
@@ -137,7 +151,9 @@ let ytDlpAvailableCache: boolean | undefined;
  * 記事ごとに呼ばれるためプロセス内で一度だけ判定して結果を再利用する
  */
 async function ytDlpAvailable(): Promise<boolean> {
-	if (ytDlpAvailableCache !== undefined) return ytDlpAvailableCache;
+	if (ytDlpAvailableCache !== undefined) {
+		return ytDlpAvailableCache;
+	}
 	try {
 		const p = Bun.spawn(["yt-dlp", "--version"], {
 			stdout: "ignore",
@@ -170,7 +186,9 @@ async function runYtDlp(url: string, outDir: string): Promise<void> {
 		{ stdout: "inherit", stderr: "inherit" },
 	);
 	const code = await p.exited;
-	if (code !== 0) throw new Error(`yt-dlp exit ${code} (${url})`);
+	if (code !== 0) {
+		throw new Error(`yt-dlp exit ${code} (${url})`);
+	}
 }
 
 /**
@@ -184,7 +202,9 @@ export async function downloadYoutubeAll(
 	urls: string[],
 	outDir: string,
 ): Promise<number> {
-	if (urls.length === 0) return 0;
+	if (urls.length === 0) {
+		return 0;
+	}
 	if (!(await ytDlpAvailable())) {
 		console.warn(
 			"  [yt-dlp] 見つからないためスキップ。`pip install yt-dlp` などで導入してください",
@@ -197,7 +217,7 @@ export async function downloadYoutubeAll(
 		try {
 			await runYtDlp(url, outDir);
 			downloaded++;
-			// biome-ignore lint/plugin: 1本の失敗で残りの動画取得を止めない
+			// oxlint-disable-next-line yuu1111/no-incomplete-implementation -- 1本の失敗で残りの動画取得を止めない
 		} catch (e) {
 			console.warn(`  [yt-dlp] ${url} 失敗: ${(e as Error).message}`);
 		}
@@ -224,7 +244,9 @@ export async function buildLocalVideoMap(
 	for (const file of files) {
 		const ext = extname(file);
 		const id = ext ? file.slice(0, -ext.length) : file;
-		if (id) map.set(id, file);
+		if (id) {
+			map.set(id, file);
+		}
 	}
 	return map;
 }
@@ -254,20 +276,26 @@ export function rewriteYoutubeEmbedsToLocal(
 	videosDirRel: string,
 	fileMap: Map<string, string>,
 ): string {
-	if (fileMap.size === 0) return html;
+	if (fileMap.size === 0) {
+		return html;
+	}
 	const root = parseHTML(html);
 	let replaced = 0;
 
 	const replacementFor = (id: string): string => {
 		const file = fileMap.get(id);
-		if (!file) return "";
+		if (!file) {
+			return "";
+		}
 		return localEmbedHtml(id, file, videosDirRel);
 	};
 
 	const replaceEmbeds = (selector: string, attributes: string[]): void => {
 		for (const el of root.querySelectorAll(selector)) {
 			const id = extractYoutubeId(pickAttribute(el, attributes));
-			if (!id || !fileMap.has(id)) continue;
+			if (!id || !fileMap.has(id)) {
+				continue;
+			}
 			el.replaceWith(replacementFor(id));
 			replaced++;
 		}

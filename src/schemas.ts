@@ -27,8 +27,12 @@ const PurchasedItemInnerSchema = z
  * `{ note: {...} }` ラッパーなら中身を、素のオブジェクトならそのまま返す
  */
 function unwrapPurchasedItem(raw: unknown): unknown {
-	if (typeof raw !== "object" || raw === null) return raw;
-	if (!("note" in raw)) return raw;
+	if (typeof raw !== "object" || raw === null) {
+		return raw;
+	}
+	if (!("note" in raw)) {
+		return raw;
+	}
 	return raw.note !== undefined ? raw.note : raw;
 }
 

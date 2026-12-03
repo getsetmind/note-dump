@@ -113,8 +113,12 @@ function optionsToArgv(opts: DumpOptions): string[] {
 		`--format=${opts.format}`,
 		`--concurrency=${opts.concurrency}`,
 	];
-	if (opts.youtubeDl) argv.push("--youtube-dl");
-	if (opts.limit !== undefined) argv.push(`--limit=${opts.limit}`);
+	if (opts.youtubeDl) {
+		argv.push("--youtube-dl");
+	}
+	if (opts.limit !== undefined) {
+		argv.push(`--limit=${opts.limit}`);
+	}
 	return argv;
 }
 
@@ -141,7 +145,9 @@ async function confirmAndRun(
 	const ok = await ask(
 		p.confirm({ message: confirmMessage, initialValue: true }),
 	);
-	if (!ok) return;
+	if (!ok) {
+		return;
+	}
 	await runDump([...modeArgv, ...optionsToArgv(opts)]);
 }
 
@@ -224,7 +230,9 @@ async function flowCookie(): Promise<void> {
 			initialValue: true,
 		}),
 	);
-	if (!ok) return;
+	if (!ok) {
+		return;
+	}
 
 	const s = p.spinner();
 	s.start("Cookie を取得中…");
@@ -305,7 +313,9 @@ async function step(): Promise<MenuChoice> {
 	);
 	try {
 		const item = MENU.find((entry) => entry.value === choice);
-		if (item) await item.run();
+		if (item) {
+			await item.run();
+		}
 	} catch (e) {
 		p.log.error((e as Error).message);
 	}
@@ -320,7 +330,9 @@ async function main(): Promise<void> {
 	p.intro("note-dump 対話メニュー");
 	while (true) {
 		const c = await step();
-		if (c === "exit") break;
+		if (c === "exit") {
+			break;
+		}
 	}
 	p.outro("また使ってください");
 }

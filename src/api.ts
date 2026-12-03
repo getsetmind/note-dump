@@ -90,7 +90,9 @@ export class NoteClient {
 	private async throttle(): Promise<void> {
 		const now = Date.now();
 		const wait = this.lastAt + this.delayMs - now;
-		if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+		if (wait > 0) {
+			await new Promise((r) => setTimeout(r, wait));
+		}
 		this.lastAt = Date.now();
 	}
 
@@ -206,7 +208,9 @@ export class NoteClient {
 				break;
 			}
 			const items = parsed.data.data ?? [];
-			if (items.length === 0) break;
+			if (items.length === 0) {
+				break;
+			}
 			const { added, skipped } = collectRefs(items, collected, seen);
 			const skipNote = skipped > 0 ? ` (skip ${skipped})` : "";
 			console.log(
@@ -235,7 +239,9 @@ function collectRefs(
 			skipped++;
 			continue;
 		}
-		if (seen.has(ref.key)) continue;
+		if (seen.has(ref.key)) {
+			continue;
+		}
 		seen.add(ref.key);
 		collected.push(ref);
 		added++;
@@ -249,7 +255,9 @@ function collectRefs(
  */
 function parseRef(item: unknown): NoteRef | undefined {
 	const parsed = PurchasedItemSchema.safeParse(item);
-	if (!parsed.success) return undefined;
+	if (!parsed.success) {
+		return undefined;
+	}
 	const note = parsed.data;
 	const urlname = note.user?.urlname;
 	const url =
@@ -273,9 +281,15 @@ function parseRef(item: unknown): NoteRef | undefined {
  */
 export function parseUrlOrKey(s: string): string | undefined {
 	const trimmed = s.trim();
-	if (trimmed === "") return undefined;
+	if (trimmed === "") {
+		return undefined;
+	}
 	const m = trimmed.match(/n\/([a-z0-9]{8,})/i);
-	if (m) return m[1];
-	if (/^[a-z0-9]{8,}$/i.test(trimmed)) return trimmed;
+	if (m) {
+		return m[1];
+	}
+	if (/^[a-z0-9]{8,}$/i.test(trimmed)) {
+		return trimmed;
+	}
 	return undefined;
 }
